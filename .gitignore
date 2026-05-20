@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+
+# Logs
+logs_*.txt
+
+# User-specific files
+*.user
+*.suo
+.vs/
+
+# Rider
+.idea/
+
+# Environment
+.env

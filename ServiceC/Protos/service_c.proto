@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option csharp_namespace = "ServiceC.Protos";
+
+package service_c;
+
+service ServiceCGrpc {
+  rpc Process (ProcessRequest) returns (ProcessReply);
+}
+
+message ProcessRequest {
+  string correlation_id = 1;
+  bool service_a_result = 2;
+  bool service_b_result = 3;
+}
+
+message ProcessReply {
+  bool success = 1;
+}

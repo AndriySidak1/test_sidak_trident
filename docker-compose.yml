@@ -1,0 +1,52 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  service-c:
+    build:
+      context: .
+      dockerfile: ServiceC/Dockerfile
+    container_name: service-c
+    ports:
+      - "5003:5003"
+
+  service-b:
+    build:
+      context: .
+      dockerfile: ServiceB/Dockerfile
+    container_name: service-b
+    environment:
+      RabbitMQ__Host: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  service-a:
+    build:
+      context: .
+      dockerfile: ServiceA/Dockerfile
+    container_name: service-a
+    ports:
+      - "5001:8080"
+    environment:
+      RabbitMQ__Host: rabbitmq
+      ServiceC__GrpcUrl: http://service-c:5003
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      service-b:
+        condition: service_started
+      service-c:
+        condition: service_started
