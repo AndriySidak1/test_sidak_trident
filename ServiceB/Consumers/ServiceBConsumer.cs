@@ -16,8 +16,16 @@ public class ServiceBConsumer : IConsumer<ServiceBRequest>
     {
         _logger.LogInformation("ServiceB processing request {CorrelationId}", context.Message.CorrelationId);
 
-        await Task.Delay(100); 
+        try
+        {
+            await Task.Delay(100); // simulate work
 
-        await context.RespondAsync(new ServiceBResponse(context.Message.CorrelationId, Success: true));
+            await context.RespondAsync(new ServiceBResponse(context.Message.CorrelationId, Success: true));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "ServiceB failed to process {CorrelationId}", context.Message.CorrelationId);
+            throw;
+        }
     }
 }

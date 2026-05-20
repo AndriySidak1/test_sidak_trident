@@ -14,6 +14,9 @@ public class ServiceCGrpcService : ServiceCGrpc.ServiceCGrpcBase
 
     public override Task<ProcessReply> Process(ProcessRequest request, ServerCallContext context)
     {
+        if (string.IsNullOrEmpty(request.CorrelationId))
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "CorrelationId is required"));
+
         _logger.LogInformation(
             "ServiceC processing gRPC request {CorrelationId} — A={A}, B={B}",
             request.CorrelationId, request.ServiceAResult, request.ServiceBResult);
